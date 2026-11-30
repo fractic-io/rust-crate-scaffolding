@@ -47,10 +47,17 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
 
             // Deprecation attribute, if any.
             let maybe_deprecated_attr = if f.is_deprecated {
-                if let Some(note) = &f.deprecated_note {
+                let deprecated = if let Some(note) = &f.deprecated_note {
                     quote! { #[deprecated(note = #note)] }
                 } else {
                     quote! { #[deprecated] }
+                };
+                quote! {
+                    #deprecated
+                    #[allow(
+                        deprecated,
+                        reason = "the handler of a deprecated operation calls that operation"
+                    )]
                 }
             } else {
                 quote! {}
@@ -58,7 +65,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
 
             // Compose call site and mapping.
             let call_invoke = quote! {
-                let __repo: Arc<dyn #repo_name> = { __repo_init!() };
+                let __repo: ::std::sync::Arc<dyn #repo_name> = { __repo_init!() };
                 let __result = __repo.#fn_ident(#call_args_ts) #maybe_await;
             };
 

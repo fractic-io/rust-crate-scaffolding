@@ -72,6 +72,8 @@ mod fixture {
             Ok([a, b, c, d, e, f, g].concat())
         }
     }
+
+    generate_test_repository_handlers!(::std::sync::Arc::new(TestRepositoryImpl));
 }
 
 // A repository with no functions is the resource layout's empty slot (a
@@ -171,4 +173,31 @@ async fn generated_contract_dispatches_an_operation_with_seven_inputs() {
     .unwrap();
 
     assert_eq!(output, json!({ "value": "abcdefg" }));
+}
+
+// The handler of a deprecated operation stays deprecated for its callers, and
+// compiles inside the `deny(deprecated)` fixture although it calls that
+// operation.
+#[tokio::test]
+#[allow(deprecated, reason = "calls the handler of a deprecated operation")]
+async fn generated_handlers_call_the_repository() {
+    let echo = fixture::echo_handler(serde_json::from_value(json!({ "value": "hello" })).unwrap())
+        .await
+        .unwrap();
+    let legacy =
+        fixture::legacy_echo_handler(serde_json::from_value(json!({ "value": "hello" })).unwrap())
+            .await
+            .unwrap();
+    let joined = fixture::join_seven_handler(
+        serde_json::from_value(
+            json!({ "a": "a", "b": "b", "c": "c", "d": "d", "e": "e", "f": "f", "g": "g" }),
+        )
+        .unwrap(),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(echo.value, "hello");
+    assert_eq!(legacy.value, "hello");
+    assert_eq!(joined.value, "abcdefg");
 }
