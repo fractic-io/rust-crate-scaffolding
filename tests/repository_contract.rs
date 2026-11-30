@@ -28,6 +28,20 @@ mod fixture {
                 value: String,
             }
         }
+        function join_seven {
+            input: {
+                a: String,
+                b: String,
+                c: String,
+                d: String,
+                e: String,
+                f: String,
+                g: String,
+            }
+            output: {
+                value: String,
+            }
+        }
     );
 
     pub struct TestRepositoryImpl;
@@ -43,6 +57,19 @@ mod fixture {
             value: String,
         ) -> Result<String, fractic_server_error::ServerError> {
             Ok(value)
+        }
+
+        async fn join_seven(
+            &self,
+            a: String,
+            b: String,
+            c: String,
+            d: String,
+            e: String,
+            f: String,
+            g: String,
+        ) -> Result<String, fractic_server_error::ServerError> {
+            Ok([a, b, c, d, e, f, g].concat())
         }
     }
 }
@@ -129,4 +156,19 @@ async fn generated_contract_dispatches_deprecated_operations() {
     .unwrap();
 
     assert_eq!(output, json!({ "value": "hello" }));
+}
+
+// Seven input fields plus `&self` exceed clippy's `too_many_arguments` limit,
+// which the generated trait method allows.
+#[tokio::test]
+async fn generated_contract_dispatches_an_operation_with_seven_inputs() {
+    let output = test_repository_contract::dispatch(
+        Arc::new(TestRepositoryImpl),
+        "join-seven",
+        json!({ "a": "a", "b": "b", "c": "c", "d": "d", "e": "e", "f": "f", "g": "g" }),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(output, json!({ "value": "abcdefg" }));
 }

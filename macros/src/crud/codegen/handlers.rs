@@ -56,7 +56,6 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
 
     // Compose generation macro.
     quote! {
-        #[allow(unused_macros)]
         #[macro_export]
         macro_rules! #macro_name_ident {
             (@contract) => {
@@ -75,7 +74,10 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
             };
         }
 
-        #[allow(unused_imports)]
+        #[allow(
+            unused_imports,
+            reason = "a crate may define the repository without invoking its handler macro"
+        )]
         pub(crate) use #macro_name_ident;
     }
 }

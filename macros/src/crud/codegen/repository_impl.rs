@@ -207,7 +207,10 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
     let out_case2_clone = out_case2_witharchive.clone();
 
     quote! {
-        #[allow(unused_macros)]
+        #[allow(
+            unused_macros,
+            reason = "a crate may define the repository without invoking its implementation macro"
+        )]
         macro_rules! #macro_name_ident {
             (dyn $ctx_view:path => $ctx_main_db_method:ident, $crud_algorithms:ty) => {
                 macro_rules! __ctx { () => { &dyn $ctx_view } }
@@ -227,7 +230,10 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
             };
         }
 
-        #[allow(unused_imports)]
+        #[allow(
+            unused_imports,
+            reason = "a crate may define the repository without invoking its implementation macro"
+        )]
         pub(crate) use #macro_name_ident;
     }
 }

@@ -131,7 +131,6 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
     // without re-parsing.
     let handlers_iter = per_fn_handlers.iter();
     quote! {
-        #[allow(unused_macros)]
         #[macro_export]
         macro_rules! #macro_name_ident {
             ($($repo_init:tt)+) => {
@@ -140,7 +139,10 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
             };
         }
 
-        #[allow(unused_imports)]
+        #[allow(
+            unused_imports,
+            reason = "a crate may define the repository without invoking its handler macro"
+        )]
         pub(crate) use #macro_name_ident;
     }
 }

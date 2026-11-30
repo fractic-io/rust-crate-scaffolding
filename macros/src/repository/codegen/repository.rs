@@ -28,7 +28,10 @@ fn generate_helper_structs(model: &ConfigModel) -> TokenStream {
         let name = &h.name;
         let fields = generate_struct_fields(&h.fields);
         quote! {
-            #[allow(non_camel_case_types)]
+            #[allow(
+                non_camel_case_types,
+                reason = "helper names join the operation and field path with `_`"
+            )]
             #[derive(::core::clone::Clone, ::core::fmt::Debug, ::serde::Serialize, ::serde::Deserialize)]
             pub struct #name {
                 #(#fields),*
@@ -92,14 +95,26 @@ fn generate_functions_and_trait_methods(model: &ConfigModel) -> (TokenStream, Ve
         } else {
             quote! {}
         };
+        let maybe_many_arguments_attr = if matches!(f.input, ValueModel::Struct { .. }) {
+            quote! {
+                #[allow(
+                    clippy::too_many_arguments,
+                    reason = "one argument per input field of the operation"
+                )]
+            }
+        } else {
+            quote! {}
+        };
         if f.is_blocking {
             trait_methods.push(quote! {
                 #maybe_deprecated_attr
+                #maybe_many_arguments_attr
                 fn #fn_ident #maybe_generics (&self #inputs_ts) -> #output_ts;
             });
         } else {
             trait_methods.push(quote! {
                 #maybe_deprecated_attr
+                #maybe_many_arguments_attr
                 async fn #fn_ident #maybe_generics (&self #inputs_ts) -> #output_ts;
             });
         }
