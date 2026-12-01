@@ -28,6 +28,20 @@ mod fixture {
                 value: String,
             }
         }
+        function join_seven {
+            input: {
+                a: String,
+                b: String,
+                c: String,
+                d: String,
+                e: String,
+                f: String,
+                g: String,
+            }
+            output: {
+                value: String,
+            }
+        }
     );
 
     pub struct TestRepositoryImpl;
@@ -44,7 +58,22 @@ mod fixture {
         ) -> Result<String, fractic_server_error::ServerError> {
             Ok(value)
         }
+
+        async fn join_seven(
+            &self,
+            a: String,
+            b: String,
+            c: String,
+            d: String,
+            e: String,
+            f: String,
+            g: String,
+        ) -> Result<String, fractic_server_error::ServerError> {
+            Ok([a, b, c, d, e, f, g].concat())
+        }
     }
+
+    generate_test_repository_handlers!(::std::sync::Arc::new(TestRepositoryImpl));
 }
 
 // A repository with no functions is the resource layout's empty slot (a
@@ -129,4 +158,46 @@ async fn generated_contract_dispatches_deprecated_operations() {
     .unwrap();
 
     assert_eq!(output, json!({ "value": "hello" }));
+}
+
+// Seven input fields plus `&self` exceed clippy's `too_many_arguments` limit,
+// which the generated trait method allows.
+#[tokio::test]
+async fn generated_contract_dispatches_an_operation_with_seven_inputs() {
+    let output = test_repository_contract::dispatch(
+        Arc::new(TestRepositoryImpl),
+        "join-seven",
+        json!({ "a": "a", "b": "b", "c": "c", "d": "d", "e": "e", "f": "f", "g": "g" }),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(output, json!({ "value": "abcdefg" }));
+}
+
+// The handler of a deprecated operation stays deprecated for its callers, and
+// compiles inside the `deny(deprecated)` fixture although it calls that
+// operation.
+#[tokio::test]
+#[allow(deprecated, reason = "calls the handler of a deprecated operation")]
+async fn generated_handlers_call_the_repository() {
+    let echo = fixture::echo_handler(serde_json::from_value(json!({ "value": "hello" })).unwrap())
+        .await
+        .unwrap();
+    let legacy =
+        fixture::legacy_echo_handler(serde_json::from_value(json!({ "value": "hello" })).unwrap())
+            .await
+            .unwrap();
+    let joined = fixture::join_seven_handler(
+        serde_json::from_value(
+            json!({ "a": "a", "b": "b", "c": "c", "d": "d", "e": "e", "f": "f", "g": "g" }),
+        )
+        .unwrap(),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(echo.value, "hello");
+    assert_eq!(legacy.value, "hello");
+    assert_eq!(joined.value, "abcdefg");
 }

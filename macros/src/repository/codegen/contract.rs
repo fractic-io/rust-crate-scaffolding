@@ -153,10 +153,9 @@ fn dispatch_arm(function: &crate::repository::model::FunctionModel) -> TokenStre
     } else {
         quote! { repository.#fn_ident(#call_args).await }
     };
-    // The contract keeps deprecated operations callable by name.
     let allow_deprecated = function
         .is_deprecated
-        .then(|| quote! { #[allow(deprecated)] });
+        .then(|| quote! { #[allow(deprecated, reason = "the contract keeps deprecated operations callable by name")] });
     let resolve = if function.is_direct {
         quote! { #allow_deprecated let __result = #invoke; }
     } else {

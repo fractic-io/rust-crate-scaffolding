@@ -113,7 +113,6 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
     let child_items_clone = child_items.clone();
 
     quote! {
-        #[allow(unused_macros)]
         #[macro_export]
         macro_rules! #macro_name_ident {
             (dyn $ctx_view:path => $ctx_repo_accessor:ident) => {
@@ -135,7 +134,10 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
             };
         }
 
-        #[allow(unused_imports)]
+        #[allow(
+            unused_imports,
+            reason = "a crate may define the repository without invoking its annotations macro"
+        )]
         pub(crate) use #macro_name_ident;
     }
 }
@@ -436,26 +438,26 @@ fn gen_root_standard_item(root: &StandardDef, is_ordered: bool) -> TokenStream {
         (
             quote! {
                 async fn delete_recursive(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError>;
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn delete_non_recursive_DANGEROUS(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError>;
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn batch_delete_non_recursive_DANGEROUS(ctx: __ctx!(), items: ::std::vec::Vec<#ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_data_ident>, ::fractic_server_error::ServerError>;
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn batch_delete_all_non_recursive_DANGEROUS(ctx: __ctx!()) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
             },
             quote! {
                 async fn delete_recursive(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError> {
                     ctx.$ctx_repo_accessor().await?.#manager_ident().delete_recursive(self).await
                 }
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn delete_non_recursive_DANGEROUS(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError> {
                     ctx.$ctx_repo_accessor().await?.#manager_ident().delete_non_recursive(self).await
                 }
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn batch_delete_non_recursive_DANGEROUS(ctx: __ctx!(), items: ::std::vec::Vec<#ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_data_ident>, ::fractic_server_error::ServerError> {
                     ctx.$ctx_repo_accessor().await?.#manager_ident().batch_delete_non_recursive(items).await
                 }
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn batch_delete_all_non_recursive_DANGEROUS(ctx: __ctx!()) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
                     ctx.$ctx_repo_accessor().await?.#manager_ident().batch_delete_all_non_recursive().await
                 }
@@ -953,20 +955,20 @@ fn gen_child_standard_item(
         (
             quote! {
                 async fn delete_recursive(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError>;
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn delete_non_recursive_DANGEROUS(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError>;
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn batch_delete_non_recursive_DANGEROUS(ctx: __ctx!(), items: ::std::vec::Vec<#ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_data_ident>, ::fractic_server_error::ServerError>;
             },
             quote! {
                 async fn delete_recursive(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError> {
                     ctx.$ctx_repo_accessor().await?.#manager_ident().delete_recursive(self).await
                 }
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn delete_non_recursive_DANGEROUS(self, ctx: __ctx!()) -> ::std::result::Result<#ty_data_ident, ::fractic_server_error::ServerError> {
                     ctx.$ctx_repo_accessor().await?.#manager_ident().delete_non_recursive(self).await
                 }
-                #[allow(non_snake_case)]
+                #[allow(non_snake_case, reason = "the uppercase suffix warns that the delete leaves children behind")]
                 async fn batch_delete_non_recursive_DANGEROUS(ctx: __ctx!(), items: ::std::vec::Vec<#ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_data_ident>, ::fractic_server_error::ServerError> {
                     ctx.$ctx_repo_accessor().await?.#manager_ident().batch_delete_non_recursive(items).await
                 }
