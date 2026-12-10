@@ -381,16 +381,16 @@ fn gen_root_standard_item(root: &StandardDef, is_ordered: bool) -> TokenStream {
 
     let (basic_methods, basic_impls) = (
         quote! {
-            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
-            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
+            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
+            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
             async fn update(&self, ctx: __ctx!()) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
             async fn list(ctx: __ctx!()) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
         },
         quote! {
-            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
+            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
                 ctx.$ctx_repo_accessor().await?.#manager_ident().find(id).await
             }
-            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
+            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
                 ctx.$ctx_repo_accessor().await?.#manager_ident().get(id).await
             }
             async fn update(&self, ctx: __ctx!()) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
@@ -738,32 +738,32 @@ fn gen_child_batch_item(batch: &BatchDef, parent_ident: &Ident) -> TokenStream {
     let trait_ident = Ident::new(&format!("{}Crud", ty_ident), ty_ident.span());
 
     let methods = quote! {
-        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
-        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
-        async fn unchecked_batch_replace_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
+        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
+        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
+        async fn unchecked_batch_replace_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
     };
     let impls = quote! {
-        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
+        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().query_all(&tmp_dummy).await
         }
-        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
+        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().batch_delete_all(&tmp_dummy).await
         }
-        async fn unchecked_batch_replace_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
+        async fn unchecked_batch_replace_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().batch_replace_all_ordered(&tmp_dummy, data).await
         }
@@ -873,26 +873,26 @@ fn gen_child_standard_item(
 
     let (basic_methods, basic_impls) = (
         quote! {
-            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
-            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
+            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
+            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
             async fn update(&self, ctx: __ctx!()) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
-                async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
+                async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
         },
         quote! {
-            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
+            async fn find(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
                 ctx.$ctx_repo_accessor().await?.#manager_ident().find(id).await
             }
-            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
+            async fn get(ctx: __ctx!(), id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
                 ctx.$ctx_repo_accessor().await?.#manager_ident().get(id).await
             }
             async fn update(&self, ctx: __ctx!()) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
                 ctx.$ctx_repo_accessor().await?.#manager_ident().update(self).await
             }
-                async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
+                async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
                     let tmp_dummy = #parent_ident {
                         id: parent_id,
                         data: #parent_data_ident::default(),
-                        auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                        auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
                     };
                     ctx.$ctx_repo_accessor().await?.#manager_ident().query_all(&tmp_dummy).await
                 }
@@ -902,23 +902,23 @@ fn gen_child_standard_item(
     let (add_methods, add_impls) = if is_ordered {
         (
             quote! {
-                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
-                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
+                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
+                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
             },
             quote! {
-                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
+                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
                     let tmp_dummy = #parent_ident {
                         id: parent_id,
                         data: #parent_data_ident::default(),
-                        auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                        auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
                     };
                     ctx.$ctx_repo_accessor().await?.#manager_ident().add(&tmp_dummy, data, after).await
                 }
-                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
+                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>, after: ::std::option::Option<& #ty_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
                     let tmp_dummy = #parent_ident {
                         id: parent_id,
                         data: #parent_data_ident::default(),
-                        auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                        auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
                     };
                     ctx.$ctx_repo_accessor().await?.#manager_ident().batch_add(&tmp_dummy, data, after).await
                 }
@@ -927,23 +927,23 @@ fn gen_child_standard_item(
     } else {
         (
             quote! {
-                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
-                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
+                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
+                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
             },
             quote! {
-                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
+                async fn unchecked_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
                     let tmp_dummy = #parent_ident {
                         id: parent_id,
                         data: #parent_data_ident::default(),
-                        auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                        auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
                     };
                     ctx.$ctx_repo_accessor().await?.#manager_ident().add(&tmp_dummy, data).await
                 }
-                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
+                async fn unchecked_batch_add(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
                     let tmp_dummy = #parent_ident {
                         id: parent_id,
                         data: #parent_data_ident::default(),
-                        auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                        auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
                     };
                     ctx.$ctx_repo_accessor().await?.#manager_ident().batch_add(&tmp_dummy, data).await
                 }
@@ -1215,32 +1215,32 @@ fn gen_child_singleton_item(singleton: &SingletonDef, parent_ident: &Ident) -> T
     let trait_ident = Ident::new(&format!("{}Crud", ty_ident), ty_ident.span());
 
     let methods = quote! {
-        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
-        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
-        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
+        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
+        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
+        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
     };
     let impls = quote! {
-        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
+        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().find(&tmp_dummy).await
         }
-        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
+        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().set(&tmp_dummy, data).await
         }
-        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
+        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().delete(&tmp_dummy).await
         }
@@ -1267,68 +1267,68 @@ fn gen_child_indexed_singleton_item(
     let trait_ident = Ident::new(&format!("{}Crud", ty_ident), ty_ident.span());
 
     let methods = quote! {
-        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, key: &str) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
-        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
-        async fn unchecked_batch_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
-        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, key: &str) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
-        async fn unchecked_batch_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, keys: ::std::vec::Vec<&str>) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
-        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
-        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
+        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, key: &str) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError>;
+        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError>;
+        async fn unchecked_batch_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
+        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, key: &str) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
+        async fn unchecked_batch_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, keys: ::std::vec::Vec<&str>) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
+        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError>;
+        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError>;
     };
     let impls = quote! {
-        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, key: &str) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
+        async fn unchecked_get(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, key: &str) -> ::std::result::Result<::std::option::Option<#ty_ident>, ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().find(&tmp_dummy, key).await
         }
-        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
+        async fn unchecked_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: #ty_data_ident) -> ::std::result::Result<#ty_ident, ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().set(&tmp_dummy, data).await
         }
-        async fn unchecked_batch_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
+        async fn unchecked_batch_set(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, data: ::std::vec::Vec<#ty_data_ident>) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().batch_set(&tmp_dummy, data).await
         }
-        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, key: &str) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
+        async fn unchecked_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, key: &str) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().delete(&tmp_dummy, key).await
         }
-        async fn unchecked_batch_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk, keys: ::std::vec::Vec<&str>) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
+        async fn unchecked_batch_delete(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk, keys: ::std::vec::Vec<&str>) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().batch_delete(&tmp_dummy, keys).await
         }
-        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
+        async fn unchecked_list(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<::std::vec::Vec<#ty_ident>, ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().query_all(&tmp_dummy).await
         }
-        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::schema::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
+        async fn unchecked_batch_delete_all(ctx: __ctx!(), parent_id: ::fractic_aws_dynamo::PkSk) -> ::std::result::Result<(), ::fractic_server_error::ServerError> {
             let tmp_dummy = #parent_ident {
                 id: parent_id,
                 data: #parent_data_ident::default(),
-                auto_fields: ::fractic_aws_dynamo::schema::AutoFields::default(),
+                auto_fields: ::fractic_aws_dynamo::AutoFields::default(),
             };
             ctx.$ctx_repo_accessor().await?.#manager_ident().batch_delete_all(&tmp_dummy).await
         }
@@ -1349,7 +1349,7 @@ fn gen_child_indexed_singleton_item(
 
 fn dynamo_data_type(ident: &Ident) -> TokenStream {
     quote! {
-        <#ident as ::fractic_aws_dynamo::schema::DynamoObject>::Data
+        <#ident as ::fractic_aws_dynamo::DynamoObject>::Data
     }
 }
 

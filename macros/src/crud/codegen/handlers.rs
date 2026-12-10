@@ -28,10 +28,10 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
         #[serde(untagged)]
         pub enum __CrudOperationResult<T>
         where
-            T: ::fractic_aws_dynamo::schema::DynamoObject + ::serde::Serialize,
+            T: ::fractic_aws_dynamo::DynamoObject + ::serde::Serialize,
         {
-            CreatedId { created_id: ::fractic_aws_dynamo::schema::PkSk },
-            CreatedIds { created_ids: ::std::vec::Vec<::fractic_aws_dynamo::schema::PkSk> },
+            CreatedId { created_id: ::fractic_aws_dynamo::PkSk },
+            CreatedIds { created_ids: ::std::vec::Vec<::fractic_aws_dynamo::PkSk> },
             Item(T),
             Items(::std::vec::Vec<T>),
             Unit,

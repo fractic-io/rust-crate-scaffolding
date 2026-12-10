@@ -28,7 +28,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
     quote! {
         pub mod #contract_module_name {
             use super::*;
-            use ::fractic_crate_scaffolding::contract as __contract;
+            use ::fractic_crate_scaffolding as __contract;
 
             super::#handlers_macro!(@contract);
 

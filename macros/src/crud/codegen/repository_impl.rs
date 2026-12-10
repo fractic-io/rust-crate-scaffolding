@@ -145,7 +145,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
 
         impl #impl_struct_ident {
             pub async fn new(ctx: __ctx!()) -> ::std::result::Result<Self, ::fractic_server_error::ServerError> {
-                let main_db = ::std::sync::Arc::new(::fractic_aws_dynamo::util::DynamoUtil::new(ctx, ctx.$ctx_main_db_method()).await?);
+                let main_db = ::std::sync::Arc::new(::fractic_aws_dynamo::DynamoUtil::new(ctx, ctx.$ctx_main_db_method()).await?);
                 let archive_db = main_db.clone();
                 let _ = &archive_db;
                 let crud_algorithms = ::std::sync::Arc::new(<$crud_algorithms>::new(main_db.clone()));
@@ -180,8 +180,8 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
 
         impl #impl_struct_ident {
             pub async fn new(ctx: __ctx!()) -> ::std::result::Result<Self, ::fractic_server_error::ServerError> {
-                let main_db = ::std::sync::Arc::new(::fractic_aws_dynamo::util::DynamoUtil::new(ctx, ctx.$ctx_main_db_method()).await?);
-                let archive_db = ::std::sync::Arc::new(::fractic_aws_dynamo::util::DynamoUtil::new(ctx, ctx.$ctx_archive_db_method()).await?);
+                let main_db = ::std::sync::Arc::new(::fractic_aws_dynamo::DynamoUtil::new(ctx, ctx.$ctx_main_db_method()).await?);
+                let archive_db = ::std::sync::Arc::new(::fractic_aws_dynamo::DynamoUtil::new(ctx, ctx.$ctx_archive_db_method()).await?);
                 let crud_algorithms = ::std::sync::Arc::new(<$crud_algorithms>::new(
                     main_db.clone(),
                     archive_db.clone(),

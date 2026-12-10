@@ -14,9 +14,9 @@ The non-obvious parts of the crate:
   `Arc<dyn Repository>`, so a caller can supply a local, test or
   network-backed implementation without another macro invocation.
 - Descriptors and codecs are implemented by the internal
-  `fractic-repository-contract` library, exposed as
-  `fractic_crate_scaffolding::contract`. Generated dispatch returns the same
-  `ServerError` as the repository traits.
+  `fractic-repository-contract` library, whose names the façade re-exports at
+  its root. Generated dispatch returns the same `ServerError` as the repository
+  traits.
 - An operation's `class` (`read`, `write`, `destructive`, `internal`) is
   explicit policy metadata. A missing `class` means `internal`; it is never
   guessed from the name.

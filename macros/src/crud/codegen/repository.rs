@@ -15,7 +15,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
         if let Some(parents) = &ordered.parents {
             let parent_impls = parents.iter().map(|parent_ident| {
                 quote! {
-                    impl ::fractic_aws_dynamo::ext::crud::ParentOf<#type_ident> for #parent_ident { }
+                    impl ::fractic_aws_dynamo::ParentOf<#type_ident> for #parent_ident { }
                 }
             });
             ordered_parent_of_impls.push(quote! { #(#parent_impls)* });
@@ -41,7 +41,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
         if let Some(parents) = &unordered.parents {
             let parent_impls = parents.iter().map(|parent_ident| {
                 quote! {
-                    impl ::fractic_aws_dynamo::ext::crud::ParentOf<#type_ident> for #parent_ident { }
+                    impl ::fractic_aws_dynamo::ParentOf<#type_ident> for #parent_ident { }
                 }
             });
             unordered_parent_of_impls.push(quote! { #(#parent_impls)* });
@@ -67,7 +67,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
         if let Some(parents) = &batch.parents {
             let parent_impls = parents.iter().map(|parent_ident| {
                 quote! {
-                    impl ::fractic_aws_dynamo::ext::crud::ParentOf<#type_ident> for #parent_ident { }
+                    impl ::fractic_aws_dynamo::ParentOf<#type_ident> for #parent_ident { }
                 }
             });
             batch_parent_of_impls.push(quote! { #(#parent_impls)* });
@@ -93,7 +93,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
         if let Some(parents) = &singleton.parents {
             let parent_impls = parents.iter().map(|parent_ident| {
                 quote! {
-                    impl ::fractic_aws_dynamo::ext::crud::ParentOf<#type_ident> for #parent_ident { }
+                    impl ::fractic_aws_dynamo::ParentOf<#type_ident> for #parent_ident { }
                 }
             });
             singleton_parent_of_impls.push(quote! { #(#parent_impls)* });
@@ -119,7 +119,7 @@ pub fn generate(model: &ConfigModel) -> TokenStream {
         if let Some(parents) = &indexed_singleton.parents {
             let parent_impls = parents.iter().map(|parent_ident| {
                 quote! {
-                    impl ::fractic_aws_dynamo::ext::crud::ParentOf<#type_ident> for #parent_ident { }
+                    impl ::fractic_aws_dynamo::ParentOf<#type_ident> for #parent_ident { }
                 }
             });
             indexed_singleton_parent_of_impls.push(quote! { #(#parent_impls)* });
@@ -176,25 +176,25 @@ pub(crate) fn root_manage_ty(
 ) -> TokenStream {
     match (kind, has_children) {
         (ObjectType::Ordered, false) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageRootOrdered<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageRootOrdered<#ty_ident> }
         }
         (ObjectType::Ordered, true) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageRootOrderedWithChildren<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageRootOrderedWithChildren<#ty_ident> }
         }
         (ObjectType::Unordered, false) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageRootUnordered<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageRootUnordered<#ty_ident> }
         }
         (ObjectType::Unordered, true) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageRootUnorderedWithChildren<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageRootUnorderedWithChildren<#ty_ident> }
         }
         (ObjectType::Batch, _) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageRootBatch<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageRootBatch<#ty_ident> }
         }
         (ObjectType::Singleton, _) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageRootSingleton<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageRootSingleton<#ty_ident> }
         }
         (ObjectType::IndexedSingleton, _) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageRootIndexedSingleton<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageRootIndexedSingleton<#ty_ident> }
         }
     }
 }
@@ -206,25 +206,25 @@ pub(crate) fn child_manage_ty(
 ) -> TokenStream {
     match (kind, has_children) {
         (ObjectType::Ordered, false) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageChildOrdered<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageChildOrdered<#ty_ident> }
         }
         (ObjectType::Ordered, true) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageChildOrderedWithChildren<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageChildOrderedWithChildren<#ty_ident> }
         }
         (ObjectType::Unordered, false) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageChildUnordered<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageChildUnordered<#ty_ident> }
         }
         (ObjectType::Unordered, true) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageChildUnorderedWithChildren<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageChildUnorderedWithChildren<#ty_ident> }
         }
         (ObjectType::Batch, _) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageChildBatch<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageChildBatch<#ty_ident> }
         }
         (ObjectType::Singleton, _) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageChildSingleton<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageChildSingleton<#ty_ident> }
         }
         (ObjectType::IndexedSingleton, _) => {
-            quote! { ::fractic_aws_dynamo::ext::crud::ManageChildIndexedSingleton<#ty_ident> }
+            quote! { ::fractic_aws_dynamo::ManageChildIndexedSingleton<#ty_ident> }
         }
     }
 }
