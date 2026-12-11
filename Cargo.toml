@@ -9,6 +9,7 @@ repository = "https://github.com/fractic-io/rust-crate-scaffolding"
 readme = "README.md"
 keywords = ["macros", "repository", "codegen", "scaffolding"]
 categories = ["rust-patterns", "development-tools"]
+exclude = ["/AGENTS.md", "/CLAUDE.md", "/_"]
 
 [workspace]
 members = ["macros", "contract"]
