@@ -1,6 +1,6 @@
 [package]
 name = "fractic-crate-scaffolding"
-version = "0.2.0-beta.1"
+version = "0.2.0"
 authors = ["Mart van Buren <mart@fractic.io>"]
 edition = "2024"
 description = "Macros that generate a repository's trait, its input and output types, its API Gateway handlers and a serialized contract."
@@ -15,14 +15,14 @@ exclude = ["/AGENTS.md", "/CLAUDE.md", "/_"]
 members = ["macros", "contract"]
 
 [dependencies]
-fractic-crate-scaffolding-macros = { version = "0.2.0-beta.1", path = "macros" }
-fractic-repository-contract = { version = "0.2.0-beta.1", path = "contract" }
+fractic-crate-scaffolding-macros = { version = "0.2.0", path = "macros" }
+fractic-repository-contract = { version = "0.2.0", path = "contract" }
 
 [dev-dependencies]
 async-trait = "^0.1.68"
-fractic-aws-apigateway = { version = "0.4.0-beta.1", git = "https://github.com/fractic-io/rust-aws-apigateway.git" }
-fractic-aws-dynamo = { version = "0.5.0-beta.1", git = "https://github.com/fractic-io/rust-aws-dynamo.git" }
-fractic-server-error = { version = "0.6.0-beta.1", git = "https://github.com/fractic-io/rust-server-error.git" }
+fractic-aws-apigateway = { version = "0.4.0", git = "https://github.com/fractic-io/rust-aws-apigateway.git" }
+fractic-aws-dynamo = { version = "0.5.0", git = "https://github.com/fractic-io/rust-aws-dynamo.git" }
+fractic-server-error = { version = "0.6.0", git = "https://github.com/fractic-io/rust-server-error.git" }
 futures-util = "^0.3.30"
 serde = { version = "^1.0.203", features = ["derive"] }
 serde_json = "^1.0.117"

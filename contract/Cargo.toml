@@ -1,6 +1,6 @@
 [package]
 name = "fractic-repository-contract"
-version = "0.2.0-beta.1"
+version = "0.2.0"
 authors = ["Mart van Buren <mart@fractic.io>"]
 edition = "2024"
 description = "The runtime types of the repository contracts that fractic-crate-scaffolding generates."
@@ -11,7 +11,7 @@ keywords = ["repository", "contract", "serialization"]
 categories = ["rust-patterns"]
 
 [dependencies]
-fractic-server-error = { version = "0.6.0-beta.1", git = "https://github.com/fractic-io/rust-server-error.git" }
+fractic-server-error = { version = "0.6.0", git = "https://github.com/fractic-io/rust-server-error.git" }
 serde = { version = "^1.0.203", features = ["derive"] }
 serde_json = "^1.0.117"
 
