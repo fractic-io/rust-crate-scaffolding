@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use fractic_crate_scaffolding::contract::{OperationClass, ValueShape};
+use fractic_crate_scaffolding::{OperationClass, ValueShape};
 use serde_json::json;
 
 #[deny(deprecated)]

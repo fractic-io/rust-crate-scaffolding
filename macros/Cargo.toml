@@ -1,8 +1,14 @@
 [package]
 name = "fractic-crate-scaffolding-macros"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["Mart van Buren <mart@fractic.io>"]
 edition = "2024"
+description = "The procedural macros of fractic-crate-scaffolding."
+license = "MIT"
+repository = "https://github.com/fractic-io/rust-crate-scaffolding"
+readme = "../README.md"
+keywords = ["macros", "codegen"]
+categories = ["development-tools::procedural-macro-helpers"]
 
 [lib]
 proc-macro = true
